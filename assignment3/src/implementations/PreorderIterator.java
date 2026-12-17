@@ -8,8 +8,29 @@ package implementations;
  *
  * @author TODO
  */
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import utilities.Iterator;
+
 public class PreorderIterator implements utilities.Iterator
 {
+	private final List<Object> items = new ArrayList<>();
+    private int index = 0;
+    
+    public PreorderIterator(BSTreeNode root) {
+        copy(root);
+    }
+    
+    private void copy(BSTreeNode node) {
+        if (node == null) return;
+        copy(node.getLeft());
+        items.add(node.getElement());
+        copy(node.getRight());
+    }
+    
+    
     /**
      * Returns whether more elements remain. TODO: implement.
      *
@@ -18,7 +39,7 @@ public class PreorderIterator implements utilities.Iterator
     @Override
     public boolean hasNext()
     {
-        return false;
+    	return index < items.size();
     }
 
     /**
@@ -30,6 +51,7 @@ public class PreorderIterator implements utilities.Iterator
     @Override
     public String next() throws java.util.NoSuchElementException
     {
-        throw new java.util.NoSuchElementException();
+    	 if (!hasNext()) throw new NoSuchElementException();
+         return items.get(index++);
     }
 }
