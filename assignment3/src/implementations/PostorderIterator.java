@@ -6,10 +6,32 @@ package implementations;
  * TODO: full Javadoc description.
  * </p>
  *
- * @author TODO
+ * @author Tejanpreet Singh Dherdi 
  */
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import utilities.Iterator;
+
+
 public class PostorderIterator implements utilities.Iterator
 {
+	
+	private final List<String> items = new ArrayList<>();
+    private int index = 0;
+    
+    public PostorderIterator(BSTreeNode root) {
+        copy(root);
+    }
+    
+    private void copy(BSTreeNode node) {
+        if (node == null) return;
+        copy(node.getLeft());
+        items.add(node.getElement());
+        copy(node.getRight());
+    }
+    
     /**
      * Returns whether more elements remain. TODO: implement.
      *
@@ -18,7 +40,7 @@ public class PostorderIterator implements utilities.Iterator
     @Override
     public boolean hasNext()
     {
-        return false;
+    	  return index < items.size();
     }
 
     /**
@@ -30,6 +52,7 @@ public class PostorderIterator implements utilities.Iterator
     @Override
     public String next() throws java.util.NoSuchElementException
     {
-        throw new java.util.NoSuchElementException();
+    	if (!hasNext()) throw new NoSuchElementException();
+        return items.get(index++);
     }
 }

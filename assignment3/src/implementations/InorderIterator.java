@@ -6,10 +6,32 @@ package implementations;
  * TODO: full Javadoc description.
  * </p>
  *
- * @author TODO
+ * @author tejanpreet singh dherdi
  */
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import utilities.Iterator;
+
+
 public class InorderIterator implements utilities.Iterator
 {
+	
+	private final List<String> items = new ArrayList<>();
+    private int index = 0;
+    
+    public InorderIterator(BSTreeNode root) {
+        copy(root);
+    }
+    
+    private void copy(BSTreeNode node) {
+        if (node == null) return;
+        copy(node.getLeft());
+        items.add(node.getElement());
+        copy(node.getRight());
+    }
+    
     /**
      * Returns whether more elements remain. TODO: implement.
      *
@@ -18,7 +40,7 @@ public class InorderIterator implements utilities.Iterator
     @Override
     public boolean hasNext()
     {
-        return false;
+    	return index < items.size();
     }
 
     /**
@@ -30,6 +52,7 @@ public class InorderIterator implements utilities.Iterator
     @Override
     public String next() throws java.util.NoSuchElementException
     {
-        throw new java.util.NoSuchElementException();
+    	if (!hasNext()) throw new NoSuchElementException();
+        return items.get(index++);
     }
 }
