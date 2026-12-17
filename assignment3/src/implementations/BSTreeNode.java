@@ -22,8 +22,98 @@ import java.io.Serializable;
  * fields, parameters, and return types are fixed as {@link String} throughout
  * this class and its usages.
  * </p>
+ *
+ * @author Adrian Gorny
  */
 public class BSTreeNode implements Serializable
 {
-   
+    private static final long serialVersionUID = 1L;
+
+    private String element;
+    private BSTreeNode left;
+    private BSTreeNode right;
+
+    /**
+     * Creates a node with no children.
+     *
+     * @param element the value to store
+     */
+    public BSTreeNode( String element )
+    {
+        this( element, null, null );
+    }
+
+    /**
+     * Creates a node with the given children.
+     *
+     * @param element the value to store
+     * @param left    the left child
+     * @param right   the right child
+     */
+    public BSTreeNode( String element, BSTreeNode left, BSTreeNode right )
+    {
+        this.element = element;
+        this.left = left;
+        this.right = right;
+    }
+
+    /** @return the stored value */
+    public String getElement()
+    {
+        return element;
+    }
+
+    /** @param element the new value to store */
+    public void setElement( String element )
+    {
+        this.element = element;
+    }
+
+    /** @return the left child, or null */
+    public BSTreeNode getLeft()
+    {
+        return left;
+    }
+
+    /** @param left the new left child */
+    public void setLeft( BSTreeNode left )
+    {
+        this.left = left;
+    }
+
+    /** @return the right child, or null */
+    public BSTreeNode getRight()
+    {
+        return right;
+    }
+
+    /** @param right the new right child */
+    public void setRight( BSTreeNode right )
+    {
+        this.right = right;
+    }
+
+    /** @return true if there is a left child */
+    public boolean hasLeftChild()
+    {
+        return left != null;
+    }
+
+    /** @return true if there is a right child */
+    public boolean hasRightChild()
+    {
+        return right != null;
+    }
+
+    /** @return true if the node has no children */
+    public boolean isLeaf()
+    {
+        return left == null && right == null;
+    }
+
+    @Override
+    public String toString()
+    {
+        return element;
+    }
 }
