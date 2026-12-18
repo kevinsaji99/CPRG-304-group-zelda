@@ -1,10 +1,10 @@
+
 package appDomain;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  * ignored. Line numbers refer to physical lines in the original file.</p>
  *
  * @author Gaurab Sapkota
- * @since 2026-12-12
+ * @since 2026-12-17
  */
 public class LogFileReader
 {
@@ -49,23 +49,41 @@ public class LogFileReader
 
         Map<String, List<ErrorOccurrence>> found = new LinkedHashMap<>();
         String displayName = file.getName();
-        try (BufferedReader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8))
+
+        BufferedReader reader = new BufferedReader(new FileReader(file));
+
+        try
         {
             String line;
             int lineNumber = 0;
+
             while ((line = reader.readLine()) != null)
             {
                 lineNumber++;
+
                 Matcher matcher = ERROR_CODE_PATTERN.matcher(line);
+
                 if (!line.isBlank() && matcher.matches())
                 {
                     String code = matcher.group(1);
-                    final int occurrenceLine = lineNumber;
-                    found.computeIfAbsent(code, key -> new ArrayList<>())
-                         .add(new ErrorOccurrence(displayName, occurrenceLine));
+
+                    List<ErrorOccurrence> list = found.get(code);
+
+                    if (list == null)
+                    {
+                        list = new ArrayList<>();
+                        found.put(code, list);
+                    }
+
+                    list.add(new ErrorOccurrence(displayName, lineNumber));
                 }
             }
         }
+        finally
+        {
+            reader.close();
+        }
+
         return found;
     }
 
@@ -83,6 +101,7 @@ public class LogFileReader
         {
             throw new IllegalArgumentException("Log file path cannot be blank.");
         }
+
         return readLogFile(new File(filePath));
     }
 }
