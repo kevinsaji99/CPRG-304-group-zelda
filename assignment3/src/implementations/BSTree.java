@@ -257,18 +257,18 @@ public class BSTree implements BSTreeADT, Serializable
     @Override
     public Iterator inorderIterator()
     {
-        return new InorderIterator();
+        return new InorderIterator(root);
     }
 
     @Override
     public Iterator preorderIterator()
     {
-        return new PreorderIterator();
+        return new PreorderIterator(root);
     }
 
     @Override
     public Iterator postorderIterator()
     {
-        return new PostorderIterator();
+        return new PostorderIterator(root);
     }
 }

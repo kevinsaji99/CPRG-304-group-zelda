@@ -3,7 +3,8 @@ package implementations;
 /**
  * Pre-order (root, left, right) iterator over a deep copy of a BSTree's elements.
  * <p>
- * TODO: full Javadoc description.
+ * The elements are copied when the iterator is created, so later changes
+ * to the tree do not affect the iteration.
  * </p>
  *
  * @author tejanpreet singh dherdi 
@@ -16,23 +17,37 @@ import utilities.Iterator;
 
 public class PreorderIterator implements utilities.Iterator
 {
-	private final List<Object> items = new ArrayList<>();
+	/** The copy of the tree's elements, in traversal order. */
+	private final List<String> items = new ArrayList<>();
+	/** The position of the next element to return. */
     private int index = 0;
+    
+    /**
+     * Creates the iterator and copies the elements in pre-order.
+     *
+     * @param root the root of the tree, or null if the tree is empty
+     */
     
     public PreorderIterator(BSTreeNode root) {
         copy(root);
     }
     
+    /**
+     * Adds a subtree's elements to the list: node, then left, then right.
+     *
+     * @param node the root of the subtree; may be null
+     */
+    
     private void copy(BSTreeNode node) {
         if (node == null) return;
-        copy(node.getLeft());
         items.add(node.getElement());
+        copy(node.getLeft());
         copy(node.getRight());
     }
     
     
     /**
-     * Returns whether more elements remain. TODO: implement.
+     * Returns whether more elements remain.
      *
      * @return {@code true} if more elements remain; {@code false} otherwise
      */
@@ -43,7 +58,7 @@ public class PreorderIterator implements utilities.Iterator
     }
 
     /**
-     * Returns the next element. TODO: implement.
+     * Returns the next element. 
      *
      * @return the next element in the traversal
      * @throws java.util.NoSuchElementException if no elements remain
