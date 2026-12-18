@@ -19,7 +19,9 @@ import utilities.Iterator;
 public class PostorderIterator implements utilities.Iterator
 {
 	
+	/** The copy of the tree's elements, in traversal order. */
 	private final List<String> items = new ArrayList<>();
+	/** The position of the next element to return. */
     private int index = 0;
     
     /**
