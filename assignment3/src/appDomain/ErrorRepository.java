@@ -22,7 +22,7 @@ import implementations.BSTree;
  * additional log files extends the existing data rather than replacing it.
  *
  * @author Gaurab Sapkota
- * @since 2026-12-12
+ * @since 2026-12-17
  */
 public class ErrorRepository implements Serializable
 {

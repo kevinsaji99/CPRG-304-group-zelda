@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  * ignored. Line numbers refer to physical lines in the original file.</p>
  *
  * @author Gaurab Sapkota
- * @since 2026-12-12
+ * @since 2026-12-17
  */
 public class LogFileReader
 {
