@@ -3,7 +3,8 @@ package implementations;
 /**
  * In-order (left, root, right) iterator over a deep copy of a BSTree's elements.
  * <p>
- * TODO: full Javadoc description.
+ * The elements are copied when the iterator is created, so later changes
+ * to the tree do not affect the iteration.
  * </p>
  *
  * @author tejanpreet singh dherdi
@@ -21,9 +22,21 @@ public class InorderIterator implements utilities.Iterator
 	private final List<String> items = new ArrayList<>();
     private int index = 0;
     
+    /**
+     * Creates the iterator and copies the elements in in-order.
+     *
+     * @param root the root of the tree, or null if the tree is empty
+     */
+    
     public InorderIterator(BSTreeNode root) {
         copy(root);
     }
+    
+    /**
+     * Adds a subtree's elements to the list: left, then node, then right.
+     *
+     * @param node the root of the subtree; may be null
+     */
     
     private void copy(BSTreeNode node) {
         if (node == null) return;
@@ -33,7 +46,7 @@ public class InorderIterator implements utilities.Iterator
     }
     
     /**
-     * Returns whether more elements remain. TODO: implement.
+     * Returns whether more elements remain. 
      *
      * @return {@code true} if more elements remain; {@code false} otherwise
      */
@@ -44,7 +57,7 @@ public class InorderIterator implements utilities.Iterator
     }
 
     /**
-     * Returns the next element. TODO: implement.
+     * Returns the next element.
      *
      * @return the next element in the traversal
      * @throws java.util.NoSuchElementException if no elements remain

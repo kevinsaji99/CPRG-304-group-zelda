@@ -3,7 +3,8 @@ package implementations;
 /**
  * Post-order (left, right, root) iterator over a deep copy of a BSTree's elements.
  * <p>
- * TODO: full Javadoc description.
+ * The elements are copied when the iterator is created, so later changes
+ * to the tree do not affect the iteration.
  * </p>
  *
  * @author Tejanpreet Singh Dherdi 
@@ -21,19 +22,31 @@ public class PostorderIterator implements utilities.Iterator
 	private final List<String> items = new ArrayList<>();
     private int index = 0;
     
+    /**
+     * Creates the iterator and copies the elements in post-order.
+     *
+     * @param root the root of the tree, or null if the tree is empty
+     */
+    
     public PostorderIterator(BSTreeNode root) {
         copy(root);
     }
     
+    /**
+     * Adds a subtree's elements to the list: left, then right, then node.
+     *
+     * @param node the root of the subtree; may be null
+     */
+    
     private void copy(BSTreeNode node) {
         if (node == null) return;
         copy(node.getLeft());
-        items.add(node.getElement());
         copy(node.getRight());
+        items.add(node.getElement());
     }
     
     /**
-     * Returns whether more elements remain. TODO: implement.
+     * Returns whether more elements remain.
      *
      * @return {@code true} if more elements remain; {@code false} otherwise
      */
@@ -44,7 +57,7 @@ public class PostorderIterator implements utilities.Iterator
     }
 
     /**
-     * Returns the next element. TODO: implement.
+     * Returns the next element. 
      *
      * @return the next element in the traversal
      * @throws java.util.NoSuchElementException if no elements remain

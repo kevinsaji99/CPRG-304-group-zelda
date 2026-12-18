@@ -3,64 +3,55 @@ package appDomain;
 /**
  * Builds the -pf (in-order), -pl (pre-order) and -po (post-order) reports and prints them to the console or the -f output file.
  * <p>
- * TODO: full Javadoc description.
+ * Supports an in-order report with file names, a pre-order report with
+ *  line numbers, and a post-order report with line numbers and frequency.
  * </p>
  *
  * @author Tejanpreet Singh Dherdi 
  */
 
-import java.io.FileNotFoundException;
 import java.io.PrintStream;
-import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
-import utilities.BSTreeADT;
 import utilities.Iterator;
 
 public class ReportGenerator
 {
-	public void generate(BSTreeADT tree, String option, String outputFile)
-            throws FileNotFoundException {
-        if (outputFile == null) {
-            write(tree, option, System.out);
-            return;
-        }
-        try (PrintStream out = new PrintStream(outputFile)) {
-            write(tree, option, out);
-        }
-    }
+	  /**
+     * Writes the report chosen by the option.
+     *
+     * @param repo   the repository holding the tree and occurrences
+     * @param option the print option from the command line
+     * @param out    where the report is written
+     */
+    public void generate( ErrorRepository repo, String option, PrintStream out ) {
+        boolean files = option.equals(CommandLineArgs.PRINT_FILES);
+        boolean lines = option.equals(CommandLineArgs.PRINT_LINES);
+        boolean count = option.equals(CommandLineArgs.PRINT_OCCURRENCES);
 
-    private void write(BSTreeADT tree, String option, PrintStream out) {
-        Iterator it = switch (option) {
-            case "-pf" -> tree.inorderIterator();
-            case "-pl" -> tree.preorderIterator();
-            case "-po" -> tree.postorderIterator();
-            default -> throw new IllegalArgumentException("Unknown option: " + option);
-        };
+        Iterator it;
+        if (files) it = repo.getTree().inorderIterator();
+        else if (lines) it = repo.getTree().preorderIterator();
+        else if (count) it = repo.getTree().postorderIterator();
+        else throw new IllegalArgumentException("Unknown option: " + option);
+
         while (it.hasNext()) {
             String code = it.next();
-            out.println(format(code, tree.search(code).getOccurrences(), option));
-        }
-    }
+            Map<String, String> byFile = new LinkedHashMap<>();
+            int total = 0;
 
-    private String format(String code, Map<String, List<Integer>> occurrences, String option) {
-        StringBuilder line = new StringBuilder(code).append(" ->");
-        int frequency = 0;
-
-        for (Map.Entry<String, List<Integer>> file : occurrences.entrySet()) {
-            line.append(" [").append(file.getKey());
-            if (!option.equals("-pf")) {
-                line.append(": ").append(file.getValue().stream()
-                        .map(String::valueOf)
-                        .collect(Collectors.joining(", ")));
+            for (ErrorOccurrence o : repo.getOccurrences(code)) {
+                byFile.merge(o.getFileName(), String.valueOf(o.getLineNumber()),
+                        (all, next) -> all + ", " + next);
+                total++;
             }
-            line.append("]");
-            frequency += file.getValue().size();
-        }
 
-        if (option.equals("-po")) {
-            line.append(" (Frequency: ").append(frequency).append(")");
+            out.print(code + " ->");
+            for (Map.Entry<String, String> entry : byFile.entrySet()) {
+                out.print(" [" + entry.getKey()
+                        + (files ? "" : ": " + entry.getValue()) + "]");
+            }
+            out.println(count ? " (Frequency: " + total + ")" : "");
         }
-        return line.toString();
     }
 }
