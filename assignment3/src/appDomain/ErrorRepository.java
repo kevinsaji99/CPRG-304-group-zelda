@@ -1,3 +1,4 @@
+
 package appDomain;
 
 import java.io.File;
@@ -26,6 +27,7 @@ import implementations.BSTree;
 public class ErrorRepository implements Serializable
 {
     private static final long serialVersionUID = 1L;
+
     /** Default persistence file required by the assignment. */
     public static final String DEFAULT_REPOSITORY_FILE = "repository.ser";
 
@@ -53,12 +55,23 @@ public class ErrorRepository implements Serializable
         {
             throw new IllegalArgumentException("Invalid error code: " + errorCode);
         }
+
         if (occurrence == null)
         {
             throw new IllegalArgumentException("Occurrence cannot be null.");
         }
+
         errorCodes.add(errorCode);
-        occurrences.computeIfAbsent(errorCode, key -> new ArrayList<>()).add(occurrence);
+
+        List<ErrorOccurrence> list = occurrences.get(errorCode);
+
+        if (list == null)
+        {
+            list = new ArrayList<>();
+            occurrences.put(errorCode, list);
+        }
+
+        list.add(occurrence);
     }
 
     /**
@@ -73,9 +86,14 @@ public class ErrorRepository implements Serializable
         {
             throw new IllegalArgumentException("Occurrences map cannot be null.");
         }
+
         for (Map.Entry<String, List<ErrorOccurrence>> entry : newOccurrences.entrySet())
         {
-            if (entry.getValue() == null) continue;
+            if (entry.getValue() == null)
+            {
+                continue;
+            }
+
             for (ErrorOccurrence occurrence : entry.getValue())
             {
                 addOccurrence(entry.getKey(), occurrence);
@@ -99,12 +117,20 @@ public class ErrorRepository implements Serializable
      * Returns all occurrences for one code.
      *
      * @param errorCode code to look up
-     * @return unmodifiable list, or an empty list if the code is unknown
+     * @return list of occurrences, or a new empty list if the code is unknown
      */
     public List<ErrorOccurrence> getOccurrences(String errorCode)
     {
         List<ErrorOccurrence> result = occurrences.get(errorCode);
-        return result == null ? Collections.emptyList() : Collections.unmodifiableList(result);
+
+        if (result == null)
+        {
+            return new ArrayList<>();
+        }
+        else
+        {
+            return result;
+        }
     }
 
     /**
@@ -115,10 +141,12 @@ public class ErrorRepository implements Serializable
     public Map<String, List<ErrorOccurrence>> getAllOccurrences()
     {
         Map<String, List<ErrorOccurrence>> copy = new LinkedHashMap<>();
+
         for (Map.Entry<String, List<ErrorOccurrence>> entry : occurrences.entrySet())
         {
             copy.put(entry.getKey(), Collections.unmodifiableList(entry.getValue()));
         }
+
         return Collections.unmodifiableMap(copy);
     }
 
@@ -137,15 +165,28 @@ public class ErrorRepository implements Serializable
      */
     public void save(File file) throws IOException
     {
-        if (file == null) throw new IllegalArgumentException("Repository file cannot be null.");
+        if (file == null)
+        {
+            throw new IllegalArgumentException("Repository file cannot be null.");
+        }
+
         File parent = file.getAbsoluteFile().getParentFile();
+
         if (parent != null && !parent.exists() && !parent.mkdirs())
         {
             throw new IOException("Could not create repository directory: " + parent);
         }
-        try (ObjectOutputStream output = new ObjectOutputStream(new FileOutputStream(file)))
+
+        ObjectOutputStream output =
+                new ObjectOutputStream(new FileOutputStream(file));
+
+        try
         {
             output.writeObject(this);
+        }
+        finally
+        {
+            output.close();
         }
     }
 
@@ -169,10 +210,22 @@ public class ErrorRepository implements Serializable
      * @throws IOException if an existing file cannot be read
      * @throws ClassNotFoundException if a serialized class is unavailable
      */
-    public static ErrorRepository loadOrCreate(File file) throws IOException, ClassNotFoundException
+    public static ErrorRepository loadOrCreate(File file)
+            throws IOException, ClassNotFoundException
     {
-        if (file == null) throw new IllegalArgumentException("Repository file cannot be null.");
-        return file.exists() ? load(file) : new ErrorRepository();
+        if (file == null)
+        {
+            throw new IllegalArgumentException("Repository file cannot be null.");
+        }
+
+        if (file.exists())
+        {
+            return load(file);
+        }
+        else
+        {
+            return new ErrorRepository();
+        }
     }
 
     /**
@@ -183,20 +236,31 @@ public class ErrorRepository implements Serializable
      * @throws IOException if reading fails or the file contains the wrong object type
      * @throws ClassNotFoundException if a serialized class is unavailable
      */
-    public static ErrorRepository load(File file) throws IOException, ClassNotFoundException
+    public static ErrorRepository load(File file)
+            throws IOException, ClassNotFoundException
     {
         if (file == null || !file.isFile())
         {
             throw new IOException("Repository file does not exist: " + file);
         }
-        try (ObjectInputStream input = new ObjectInputStream(new FileInputStream(file)))
+
+        ObjectInputStream input =
+                new ObjectInputStream(new FileInputStream(file));
+
+        try
         {
             Object saved = input.readObject();
+
             if (!(saved instanceof ErrorRepository))
             {
                 throw new IOException("The file does not contain an ErrorRepository.");
             }
+
             return (ErrorRepository) saved;
+        }
+        finally
+        {
+            input.close();
         }
     }
 
